@@ -107,9 +107,24 @@
     font-weight: bold;
   }
 
+  /* 選択不可（グレーアウト）時のスタイル */
+  .select-card.disabled {
+    background-color: #f2f2f2;
+    border-color: #e0e0e0;
+    color: #aaaaaa;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
   .date-day {
     font-size: 1.15rem;
     font-weight: bold;
+  }
+
+  .date-note {
+    font-size: 0.7rem;
+    color: #666;
+    margin-top: 4px;
   }
 
   .sat { color: #0066cc; }
@@ -136,11 +151,21 @@
     height: 18px;
     border: 2px solid var(--border);
     border-radius: 50%;
+    flex-shrink: 0;
   }
 
   .time-card.selected::after {
     border-color: var(--primary);
     background: radial-gradient(var(--primary) 45%, transparent 50%);
+  }
+
+  .time-card.disabled::after {
+    content: "受付終了";
+    width: auto;
+    height: auto;
+    border: none;
+    font-size: 0.75rem;
+    color: #999;
   }
 
   input[type="text"] {
@@ -256,32 +281,34 @@
   <div class="section">
     <div class="section-title">ご希望日<span class="badge">必須</span></div>
     <div class="date-grid" id="dateContainer">
-      <div class="select-card" data-date="11月28日(土)">
+      <div class="select-card" data-date="11月28日(土)" data-day="28">
         <div class="date-day sat">11月28日 (土)</div>
+        <div class="date-note">※17時以降のみ</div>
       </div>
-      <div class="select-card" data-date="11月29日(日)">
+      <div class="select-card" data-date="11月29日(日)" data-day="29">
         <div class="date-day sun">11月29日 (日)</div>
+        <div class="date-note">終日指定可能</div>
       </div>
     </div>
   </div>
 
-  <!-- 2. 時間帯選択 -->
+  <!-- 2. 時間帯選択（data-startに開始時刻を設定） -->
   <div class="section">
     <div class="section-title">ご希望時間帯<span class="badge">必須</span></div>
     <div class="time-list" id="timeContainer">
-      <div class="select-card time-card" data-time="午前中（10:00〜12:00）">午前中（10:00〜12:00）</div>
-      <div class="select-card time-card" data-time="12:00〜14:00">12:00〜14:00</div>
-      <div class="select-card time-card" data-time="14:00〜16:00">14:00〜16:00</div>
-      <div class="select-card time-card" data-time="16:00〜18:00">16:00〜18:00</div>
-      <div class="select-card time-card" data-time="18:00〜20:00">18:00〜20:00</div>
-      <div class="select-card time-card" data-time="夜（20:00以降）">夜（20:00以降）</div>
+      <div class="select-card time-card" data-time="午前中（10:00〜12:00）" data-start="10">午前中（10:00〜12:00）</div>
+      <div class="select-card time-card" data-time="12:00〜14:00" data-start="12">12:00〜14:00</div>
+      <div class="select-card time-card" data-time="14:00〜17:00" data-start="14">14:00〜17:00</div>
+      <div class="select-card time-card" data-time="17:00〜19:00" data-start="17">17:00〜19:00</div>
+      <div class="select-card time-card" data-time="19:00〜21:00" data-start="19">19:00〜21:00</div>
+      <div class="select-card time-card" data-time="21:00以降" data-start="21">21:00以降</div>
     </div>
   </div>
 
   <!-- 3. 備考 -->
   <div class="section">
     <div class="section-title">ご希望エリア・備考<span class="badge opt">任意</span></div>
-    <input type="text" id="memoInput" placeholder="例：渋谷あたりで、ランチ希望など">
+    <input type="text" id="memoInput" placeholder="例：渋谷あたりで、ご飯希望など">
   </div>
 </div>
 
@@ -307,24 +334,42 @@
   const resultText = document.getElementById('resultText');
   const lineShareBtn = document.getElementById('lineShareBtn');
   const copyBtn = document.getElementById('copyBtn');
+  const timeCards = document.querySelectorAll('#timeContainer .select-card');
 
   let selectedDate = null;
   let selectedTime = null;
 
-  // 日付選択
+  // 日付選択と時間帯の制限切り替え
   document.querySelectorAll('#dateContainer .select-card').forEach(card => {
     card.addEventListener('click', () => {
       document.querySelectorAll('#dateContainer .select-card').forEach(c => c.classList.remove('selected'));
       card.classList.add('selected');
       selectedDate = card.dataset.date;
+      const day = card.dataset.day;
+
+      timeCards.forEach(tCard => {
+        const startHour = Number(tCard.dataset.start);
+        if (day === '28' && startHour < 17) {
+          // 28日は17時未満を選択不可にする
+          tCard.classList.add('disabled');
+          if (tCard.classList.contains('selected')) {
+            tCard.classList.remove('selected');
+            selectedTime = null;
+          }
+        } else {
+          tCard.classList.remove('disabled');
+        }
+      });
+
       checkValid();
     });
   });
 
   // 時間帯選択
-  document.querySelectorAll('#timeContainer .select-card').forEach(card => {
+  timeCards.forEach(card => {
     card.addEventListener('click', () => {
-      document.querySelectorAll('#timeContainer .select-card').forEach(c => c.classList.remove('selected'));
+      if (card.classList.contains('disabled')) return;
+      timeCards.forEach(c => c.classList.remove('selected'));
       card.classList.add('selected');
       selectedTime = card.dataset.time;
       checkValid();
