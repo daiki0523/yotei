@@ -320,14 +320,17 @@
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal-box">
     <h2>✅ 日時指定が完了しました</h2>
-    <p style="font-size: 0.85rem; color: #666; margin-bottom: 12px;">下のボタンからLINEでそのまま返信できます</p>
+    <p style="font-size: 0.85rem; color: #666; margin-bottom: 12px;">下のボタンからトーク画面を開いて送ってください</p>
     <div class="result-preview" id="resultText"></div>
-    <a href="#" id="lineShareBtn" class="line-btn">LINEで送る</a>
+    <a href="#" id="lineShareBtn" class="line-btn">LINEトークを開く</a>
     <button type="button" id="copyBtn" class="copy-btn">テキストをコピーする</button>
   </div>
 </div>
 
 <script>
+  // k-daiki0523
+  const MY_LINE_ID = 'YOUR_LINE_ID';
+
   const submitBtn = document.getElementById('submitBtn');
   const memoInput = document.getElementById('memoInput');
   const modalOverlay = document.getElementById('modalOverlay');
@@ -379,7 +382,7 @@
     submitBtn.disabled = !(selectedDate && selectedTime);
   }
 
-  // 回答生成処理
+  // 回答生成処理（自動コピー＋トーク起動URLセット）
   submitBtn.addEventListener('click', () => {
     const memo = memoInput.value.trim();
     let msg = `【ご都合日時指定のご連絡】\n希望日：${selectedDate}\n時間帯：${selectedTime}`;
@@ -388,7 +391,19 @@
     }
 
     resultText.textContent = msg;
-    lineShareBtn.href = `https://line.me/R/share?text=${encodeURIComponent(msg)}`;
+
+    // 回答テキストを自動でクリップボードにコピー
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(msg).catch(() => {});
+    }
+
+    // 自分のLINE ID指定でトーク画面を開くURL（ID未設定時は共有画面にフォールバック）
+    if (MY_LINE_ID && MY_LINE_ID !== 'YOUR_LINE_ID') {
+      lineShareBtn.href = `https://line.me/R/ti/p/~${encodeURIComponent(MY_LINE_ID)}`;
+    } else {
+      lineShareBtn.href = `https://line.me/R/share?text=${encodeURIComponent(msg)}`;
+    }
+
     modalOverlay.style.display = 'flex';
   });
 
