@@ -40,7 +40,7 @@
   .header-banner {
     background: var(--primary);
     color: #fff;
-    padding: 12px;
+    padding: 14px 12px;
     border-radius: 8px;
     text-align: center;
     margin-bottom: 20px;
@@ -279,7 +279,7 @@
 
   <!-- 1. 日付選択（28日・29日のみ） -->
   <div class="section">
-    <div class="section-title">ご希望日<span class="badge">必須</span></div>
+    <div class="section-title">ご希望日 📅<span class="badge">必須</span></div>
     <div class="date-grid" id="dateContainer">
       <div class="select-card" data-date="11月28日(土)" data-day="28">
         <div class="date-day sat">11月28日 (土)</div>
@@ -294,7 +294,7 @@
 
   <!-- 2. 時間帯選択 -->
   <div class="section">
-    <div class="section-title">ご希望時間帯<span class="badge">必須</span></div>
+    <div class="section-title">ご希望時間帯 🕒<span class="badge">必須</span></div>
     <div class="time-list" id="timeContainer">
       <div class="select-card time-card" data-time="午前中（10:00〜12:00）" data-start="10">午前中（10:00〜12:00）</div>
       <div class="select-card time-card" data-time="12:00〜14:00" data-start="12">12:00〜14:00</div>
@@ -305,22 +305,22 @@
     </div>
   </div>
 
-  <!-- 3. 備考 -->
+  <!-- 3. メモ -->
   <div class="section">
-    <div class="section-title">備考<span class="badge opt">任意</span></div>
+    <div class="section-title">メモ<span class="badge opt">任意</span></div>
     <input type="text" id="memoInput">
   </div>
 </div>
 
 <div class="footer-bar">
-  <button class="submit-btn" id="submitBtn" disabled>この日時で回答を作成する</button>
+  <button class="submit-btn" id="submitBtn" disabled>この日時で配達（予定）を依頼する</button>
 </div>
 
 <!-- 送信モーダル -->
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal-box">
     <h2>✅ 日時指定が完了しました</h2>
-    <p style="font-size: 0.85rem; color: #666; margin-bottom: 12px;">下のボタンからLINEでそのまま返信できます</p>
+    <p style="font-size: 0.85rem; color: #666; margin-bottom: 12px;">下のボタンからLINEで送ってください</p>
     <div class="result-preview" id="resultText"></div>
     <a href="#" id="lineShareBtn" class="line-btn">LINEで送る</a>
     <button type="button" id="copyBtn" class="copy-btn">テキストをコピーする</button>
@@ -384,7 +384,7 @@
     const memo = memoInput.value.trim();
     let msg = `【ご都合日時指定のご連絡】\n希望日：${selectedDate}\n時間帯：${selectedTime}`;
     if (memo) {
-      msg += `\n備考：${memo}`;
+      msg += `\nメモ：${memo}`;
     }
 
     resultText.textContent = msg;
