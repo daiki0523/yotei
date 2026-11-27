@@ -241,3 +241,170 @@
     font-size: 0.9rem;
     text-align: left;
     margin-bottom: 18px;
+    white-space: pre-wrap;
+    border: 1px solid #e0e0e0;
+  }
+
+  .line-btn {
+    display: block;
+    width: 100%;
+    background: var(--line-green);
+    color: #fff;
+    text-decoration: none;
+    padding: 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+
+  .copy-btn {
+    width: 100%;
+    background: #eee;
+    color: #333;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header-banner">
+    <h1>ご都合日時指定</h1>
+    <p>ご希望の日付と時間帯をお選びください</p>
+  </div>
+
+  <!-- 1. 日付選択（28日・29日のみ） -->
+  <div class="section">
+    <div class="section-title">ご希望日<span class="badge">必須</span></div>
+    <div class="date-grid" id="dateContainer">
+      <div class="select-card" data-date="11月28日(土)" data-day="28">
+        <div class="date-day sat">11月28日 (土)</div>
+        <div class="date-note">※17時以降のみ</div>
+      </div>
+      <div class="select-card" data-date="11月29日(日)" data-day="29">
+        <div class="date-day sun">11月29日 (日)</div>
+        <div class="date-note">終日指定可能</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 時間帯選択 -->
+  <div class="section">
+    <div class="section-title">ご希望時間帯<span class="badge">必須</span></div>
+    <div class="time-list" id="timeContainer">
+      <div class="select-card time-card" data-time="午前中（10:00〜12:00）" data-start="10">午前中（10:00〜12:00）</div>
+      <div class="select-card time-card" data-time="12:00〜14:00" data-start="12">12:00〜14:00</div>
+      <div class="select-card time-card" data-time="14:00〜17:00" data-start="14">14:00〜17:00</div>
+      <div class="select-card time-card" data-time="17:00〜19:00" data-start="17">17:00〜19:00</div>
+      <div class="select-card time-card" data-time="19:00〜21:00" data-start="19">19:00〜21:00</div>
+      <div class="select-card time-card" data-time="21:00以降" data-start="21">21:00以降</div>
+    </div>
+  </div>
+
+  <!-- 3. 備考 -->
+  <div class="section">
+    <div class="section-title">備考<span class="badge opt">任意</span></div>
+    <input type="text" id="memoInput" placeholder="例：ご飯希望、集合場所など">
+  </div>
+</div>
+
+<div class="footer-bar">
+  <button class="submit-btn" id="submitBtn" disabled>この日時で回答を作成する</button>
+</div>
+
+<!-- 送信モーダル -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <h2>✅ 日時指定が完了しました</h2>
+    <p style="font-size: 0.85rem; color: #666; margin-bottom: 12px;">下のボタンからLINEでそのまま返信できます</p>
+    <div class="result-preview" id="resultText"></div>
+    <a href="#" id="lineShareBtn" class="line-btn">LINEで送る</a>
+    <button type="button" id="copyBtn" class="copy-btn">テキストをコピーする</button>
+  </div>
+</div>
+
+<script>
+  const submitBtn = document.getElementById('submitBtn');
+  const memoInput = document.getElementById('memoInput');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const resultText = document.getElementById('resultText');
+  const lineShareBtn = document.getElementById('lineShareBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const timeCards = document.querySelectorAll('#timeContainer .select-card');
+
+  let selectedDate = null;
+  let selectedTime = null;
+
+  // 日付選択と時間帯の制限切り替え
+  document.querySelectorAll('#dateContainer .select-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('#dateContainer .select-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedDate = card.dataset.date;
+      const day = card.dataset.day;
+
+      timeCards.forEach(tCard => {
+        const startHour = Number(tCard.dataset.start);
+        if (day === '28' && startHour < 17) {
+          tCard.classList.add('disabled');
+          if (tCard.classList.contains('selected')) {
+            tCard.classList.remove('selected');
+            selectedTime = null;
+          }
+        } else {
+          tCard.classList.remove('disabled');
+        }
+      });
+
+      checkValid();
+    });
+  });
+
+  // 時間帯選択
+  timeCards.forEach(card => {
+    card.addEventListener('click', () => {
+      if (card.classList.contains('disabled')) return;
+      timeCards.forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedTime = card.dataset.time;
+      checkValid();
+    });
+  });
+
+  function checkValid() {
+    submitBtn.disabled = !(selectedDate && selectedTime);
+  }
+
+  // 回答生成処理
+  submitBtn.addEventListener('click', () => {
+    const memo = memoInput.value.trim();
+    let msg = `【ご都合日時指定のご連絡】\n希望日：${selectedDate}\n時間帯：${selectedTime}`;
+    if (memo) {
+      msg += `\n備考：${memo}`;
+    }
+
+    resultText.textContent = msg;
+    lineShareBtn.href = `https://line.me/R/share?text=${encodeURIComponent(msg)}`;
+    modalOverlay.style.display = 'flex';
+  });
+
+  // コピーボタン
+  copyBtn.addEventListener('click', () => {
+    navigator.clipboard.writeText(resultText.textContent).then(() => {
+      copyBtn.textContent = 'コピーしました！';
+      setTimeout(() => copyBtn.textContent = 'テキストをコピーする', 2000);
+    });
+  });
+
+  // モーダル外タップで閉じる
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) modalOverlay.style.display = 'none';
+  });
+</script>
+
+</body>
+</html>
